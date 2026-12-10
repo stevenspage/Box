@@ -21,8 +21,9 @@ jobs:
         run: |
           echo "sdk.dir=${ANDROID_SDK_ROOT}" >> local.properties
           sed -i '/buildPython.*python.exe/d' pyramid/build.gradle
+          sed -i 's/install "pyquery"/install "pyquery==1.4.3"/' pyramid/build.gradle
           python -m pip install --upgrade pip
-          pip install lxml ujson pyquery requests jsonpath cachetools pycryptodome beautifulsoup4
+          pip install lxml ujson "pyquery==1.4.3" requests jsonpath cachetools pycryptodome beautifulsoup4
       - name: Build With Gradle
         run: |
           chmod +x gradlew
