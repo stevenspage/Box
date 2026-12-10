@@ -14,16 +14,25 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: Prepare build environment
+        run: |
+          echo "sdk.dir=${ANDROID_SDK_ROOT}" >> local.properties
+          sed -i '/buildPython.*python.exe/d' pyramid/build.gradle
+          python -m pip install --upgrade pip
+          pip install lxml ujson pyquery requests jsonpath cachetools pycryptodome beautifulsoup4
       - name: Build With Gradle
         run: |
           chmod +x gradlew
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           ./gradlew assemblerelease --build-cache --parallel --daemon --warning-mode all
       - name: Prepare App
         run: |
           mkdir -p ${{ github.workspace }}/apk/
-          for file in `find ~ -name "*.apk" -print`; do
-            mv "$file" ${{ github.workspace }}/apk/
+          find . -path "./apk" -prune -o -name "*.apk" -print | while read -r file; do
+            cp "$file" ${{ github.workspace }}/apk/
           done
       - name: Upload App To Artifact
         uses: actions/upload-artifact@v4
